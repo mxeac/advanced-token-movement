@@ -1,0 +1,57 @@
+{{#*inline "settingRow"}}
+    {{#if this.folderPicker}}
+    {{formGroup this.field value=this.value elementType="file-picker" type="folder" rootId=@root.rootId localize=true}}
+    {{else}}
+    {{formGroup this.field value=this.value input=this.input rootId=@root.rootId localize=true}}
+    {{/if}}
+{{/inline}}
+<section class="scrollable advanced-token-movement-section-settings">
+    {{#if movementModeEntries.length}}
+    <fieldset aria-describedby="{{rootId}}-movement-mode-hint">
+        <legend>{{localize "ADVANCED_TOKEN_MOVEMENT.SettingsSections.Movement.Mode"}}</legend>
+        <p class="hint" id="{{rootId}}-movement-mode-hint">{{localize "ADVANCED_TOKEN_MOVEMENT.SettingsSections.Movement.ModeHint"}}</p>
+        {{#each movementModeEntries}}
+        {{formGroup this.field value=this.value input=this.input hint="" rootId=@root.rootId localize=true}}
+        {{/each}}
+    </fieldset>
+    {{/if}}
+    {{#each entries}}
+    {{> settingRow this}}
+    {{/each}}
+    {{#if panSpeedEntries.length}}
+    <fieldset aria-describedby="{{rootId}}-pan-speed-hint">
+        <legend>{{localize "ADVANCED_TOKEN_MOVEMENT.SettingsSections.Camera.PanSpeed"}}</legend>
+        <p class="hint" id="{{rootId}}-pan-speed-hint">{{localize "ADVANCED_TOKEN_MOVEMENT.SettingsSections.Camera.PanSpeedHint"}}</p>
+        {{#each panSpeedEntries}}
+        {{formGroup this.field value=this.value input=this.input hint="" rootId=@root.rootId localize=true}}
+        {{/each}}
+    </fieldset>
+    {{/if}}
+    {{#if panScopeEntries.length}}
+    <fieldset aria-describedby="{{rootId}}-pan-scope-hint">
+        <legend>{{localize "ADVANCED_TOKEN_MOVEMENT.SettingsSections.Camera.PanScope"}}</legend>
+        <p class="hint" id="{{rootId}}-pan-scope-hint">{{localize "ADVANCED_TOKEN_MOVEMENT.SettingsSections.Camera.PanScopeHint"}}</p>
+        {{#each panScopeEntries}}
+        {{formGroup this.field value=this.value input=this.input hint="" rootId=@root.rootId localize=true}}
+        {{/each}}
+        {{#with viewportDetectionEntry}}
+        {{> settingRow this}}
+        {{/with}}
+    </fieldset>
+    {{/if}}
+    {{#if dragZoomEntries.length}}
+    <fieldset aria-describedby="{{rootId}}-drag-zoom-hint">
+        <legend>{{localize "ADVANCED_TOKEN_MOVEMENT.SettingsSections.Camera.DragZoom"}}</legend>
+        <p class="hint" id="{{rootId}}-drag-zoom-hint">{{localize "ADVANCED_TOKEN_MOVEMENT.SettingsSections.Camera.DragZoomHint"}}</p>
+        {{#each dragZoomEntries}}
+        {{formGroup this.field value=this.value input=this.input hint="" rootId=@root.rootId localize=true}}
+        {{/each}}
+        {{#with zoomPaddingEntry}}
+        {{> settingRow this}}
+        {{/with}}
+    </fieldset>
+    {{/if}}
+    {{#each trailingEntries}}
+    {{> settingRow this}}
+    {{/each}}
+</section>

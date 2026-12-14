@@ -1,0 +1,260 @@
+{
+  "ADVANCED_TOKEN_MOVEMENT": {
+    "Modes": {
+      "Tactical": "Tactical",
+      "Exploration": "Exploration",
+      "Disabled": "Disabled"
+    },
+    "Common": {
+      "On": "ON",
+      "Off": "OFF"
+    },
+    "Settings": {
+      "AllowMovementBeyondRange": {
+        "Name": "Allow Movement Beyond Range",
+        "Hint": "Allows players to complete a movement beyond a token's available range. GMs can always move beyond range."
+      },
+      "AutoPathKeybinding": {
+        "Name": "Auto Pathing",
+        "Hint": "Press this key to toggle auto pathing, which will try to find the shortest path for you."
+      },
+      "NextMovementTypeKeybinding": {
+        "Name": "Next Movement Type",
+        "Hint": "Switch to the next available movement type while dragging a token. Defaults to Tab."
+      },
+      "PreviousMovementTypeKeybinding": {
+        "Name": "Previous Movement Type",
+        "Hint": "Switch to the previous available movement type while dragging a token. Defaults to Shift+Tab."
+      },
+      "EnableAutoPathing": {
+        "Name": "Enable Auto Pathing",
+        "Hint": "If enabled, the pathfinding algorithm will solely search for the best way to get to the final destination, rather than combine previous locations."
+      },
+      "BonusMovementKeybinding": {
+        "Name": "Bonus Movement",
+        "Hint": "Toggle the bonus movement range."
+      },
+      "CameraPanPadding": {
+        "Name": "Zoom Padding",
+        "Hint": "Extra space around reachable tiles when zooming while dragging, measured in grid units. 0 gives a tight frame; higher values leave more space."
+      },
+      "ManualCameraPanSpeed": {
+        "Name": "Manual Pan Speed",
+        "Hint": "Controls how quickly the canvas follows your pointer while panning by right-dragging. Higher values make the view respond faster."
+      },
+      "CameraZoomSpeed": {
+        "Name": "Zoom Speed",
+        "Hint": "Controls how quickly the canvas zooms when using the mouse wheel or framing a token's reachable area. Higher values make zoom changes faster."
+      },
+      "CinematicCameraPanSpeed": {
+        "Name": "Cinematic Pan Speed",
+        "Hint": "Controls how quickly the camera moves when automatically reframing tokens. Higher values make the camera settle faster."
+      },
+      "ViewportDetectionFraction": {
+        "Name": "Nearby Token Range",
+        "Hint": "When the camera follows a moving token, it also frames nearby tokens found within an area centered around it. This sets that area's size as a percentage of the visible map area."
+      },
+      "EnableSmoothCameraMovement": {
+        "Name": "Smooth Camera",
+        "Hint": "Use animated camera movement for mouse-wheel zooming and right-drag panning. Disable this to use Foundry's default camera controls."
+      },
+      "IgnoreOtherPlayersMovement": {
+        "Name": "Ignore Moves Made by Others"
+      },
+      "CameraPanScopeInCombat": {
+        "Name": "In-Combat",
+        "Hint": "Choose which token movements trigger automatic camera panning during combat: all tokens, only tokens you control, or none."
+      },
+      "CameraPanScopeOutOfCombat": {
+        "Name": "Out-of-Combat",
+        "Hint": "Choose which token movements trigger automatic camera panning outside combat: all tokens, only tokens you control, or none."
+      },
+      "CameraPanScopeChoices": {
+        "AllTokens": "All Tokens",
+        "ControlledTokens": "Controlled Tokens",
+        "None": "None"
+      },
+      "OutOfCombat": {
+        "Name": "Out-of-Combat",
+        "Hint": "Choose how token movement behaves outside of combat: 'Tactical' (preview path then move), 'Exploration' (move immediately), or disable entirely."
+      },
+      "InCombat": {
+        "Name": "In-Combat",
+        "Hint": "Choose how token movement behaves during combat: 'Tactical' (preview path then move), 'Exploration' (move immediately), or disable entirely."
+      },
+      "EnableTacticalPreviews": {
+        "Name": "Enable Tactical Previews",
+        "Hint": "If enabled, users will see token previews made by others in Tactical mode."
+      },
+      "ShowGridPaths": {
+        "Name": "Show Grid Paths",
+        "Hint": "Show other users' token movement paths on the grid."
+      },
+      "GridPathVisibility": {
+        "Name": "Grid Path Visibility",
+        "Hint": "Adjusts the visibility of other users' grid paths: 0 hides them, 0.5 halves their opacity, and 1 leaves it unchanged."
+      },
+      "GridSelection": {
+        "Name": "Grid Selection"
+      },
+      "Teleport": {
+        "Name": "Teleport"
+      },
+      "JumpScaling": {
+        "Name": "Jump Scaling",
+        "Hint": "Percentage increase in token size at the height of a jump and during movement previews."
+      },
+      "MoveCameraOnTokenHold": {
+        "Name": "Zoom Out on Token Hold"
+      },
+      "ZoomInOnTokenHold": {
+        "Name": "Zoom In on Token Hold"
+      },
+      "TokenSpeed": {
+        "Name": "Token Speed",
+        "Hint": "Time (in seconds) a token takes to move one grid square. Lower = faster. Also impacts other animation speeds."
+      },
+      "EnableUnlimitedExploration": {
+        "Name": "Enable Unlimited Exploration",
+        "Hint": "Allows tokens to move an unlimited distance while moving in Exploration mode."
+      }
+    },
+    "SettingsSections": {
+      "Movement": {
+        "Name": "Movement Settings",
+        "Title": "Movement Settings",
+        "Mode": "Movement Mode",
+        "ModeHint": "Choose how tokens move in and out of combat: Tactical previews the path before moving, Exploration moves immediately, and Disabled turns off this module's movement behavior.",
+        "Label": "Configure Movement Settings",
+        "Hint": "Set combat and exploration movement modes, pathfinding, and movement limits."
+      },
+      "Animation": {
+        "Name": "Animation Settings",
+        "Title": "Animation Settings",
+        "Label": "Configure Animation Settings",
+        "Hint": "Adjust token movement speed and jump scaling."
+      },
+      "Preview": {
+        "Name": "Preview Settings",
+        "Title": "Preview Settings",
+        "Label": "Configure Preview Settings",
+        "Hint": "Control other users' token previews, grid paths, and path opacity."
+      },
+      "Color": {
+        "Name": "Color Settings",
+        "Title": "Color Settings",
+        "Hint": "Adjust colors and opacity for paths, markers, movement history, and grid areas.",
+        "Label": "Configure Color Settings",
+        "Save": "Save"
+      },
+      "Camera": {
+        "Name": "Camera Settings",
+        "Title": "Camera Settings",
+        "PanSpeed": "Pan Speed",
+        "PanSpeedHint": "Adjust how quickly the camera pans when right-dragging manually or automatically following moving tokens. Higher values make movement faster.",
+        "DragZoom": "Zoom While Dragging",
+        "DragZoomHint": "Automatically zoom in or out to keep reachable tiles in view while dragging a token. The previous zoom is restored after movement unless you move the camera manually.",
+        "PanScope": "Follow Moving Tokens",
+        "PanScopeHint": "Choose which token movements trigger automatic camera panning in and out of combat: all tokens, only tokens you control, or none.",
+        "Label": "Configure Camera Settings",
+        "Hint": "Adjust camera panning, zoom, framing, and which token movements it follows."
+      },
+      "Audio": {
+        "Name": "Audio Settings",
+        "Title": "Audio Settings",
+        "Label": "Configure Audio Settings",
+        "Hint": "Choose sounds for grid selection, movement types, and teleporting. Movement-type sounds are suppressed during Exploration dragging."
+      }
+    },
+    "ColorSettings": {
+      "CurrentPath": {
+        "Name": "Current Path",
+        "Hint": "Color and opacity for the selected movement path."
+      },
+      "PathHistory": {
+        "Name": "Path History",
+        "Hint": "Color and opacity of the traveled path on hover."
+      },
+      "MarkerHistory": {
+        "Name": "Marker History",
+        "Hint": "Color and opacity of traveled path markers on hover."
+      },
+      "ReachableArea": {
+        "Name": "Reachable Area",
+        "Hint": "Color and opacity for reachable tiles outside the selected path."
+      },
+      "BonusMovement": {
+        "Name": "Bonus Movement",
+        "Hint": "Color and opacity for bonus movement tiles."
+      },
+      "InvalidMovement": {
+        "Name": "Invalid Movement",
+        "Hint": "Color and opacity for tiles beyond the token's movement range."
+      },
+      "UnreachableArea": {
+        "Name": "Unreachable Area",
+        "Hint": "Color and opacity for tiles that fall outside the remaining movement range."
+      },
+      "GridOutline": {
+        "Name": "Grid Outline",
+        "Hint": "Outline color for reachable tiles."
+      },
+      "MovementMarkers": {
+        "Name": "Movement Markers",
+        "Hint": "Color and opacity of the circles, icons, and lines marking movement steps."
+      },
+      "ColorName": "{name} Color",
+      "ColorLabel": "Color",
+      "OpacityName": "Opacity",
+      "OpacityHint": "Adjust the opacity for {name}."
+    },
+    "Notifications": {
+      "TerrainMapperIncompatibility": "Advanced Token Movement is currently incompatible with Terrain Mapper. Using them together will cause issues.",
+      "InvalidGridTravelSoundOverride": "A grid-travel sound override entry was ignored because it wasn't a valid string.",
+      "InvalidMovementMode": "A movement-mode entry was ignored because it wasn't a valid string.",
+      "InvalidMovementRangeOverride": "A movement-range override entry was ignored because it lacked a valid {value, rgb, a}. Please supply numeric \"value\", \"rgb\" (rgb), and \"a\" (alpha) fields.",
+      "UnknownMovementPreset": "Unknown movement style preset \"{preset}\". Valid presets are \"available\" and \"bonus\".",
+      "AutoPathToggled": "Advanced Token Movement: Auto Pathing {state}",
+      "BonusMovementToggled": "Advanced Token Movement: Bonus movement {state}",
+      "CannotDragToken": "You cannot drag this token at this time.",
+      "MovementInterrupted": "Advanced Token Movement: movement was stopped or blocked.",
+      "PathBlocked": "Advanced Token Movement: this path is now blocked. Choose a clear path.",
+      "PathExceedsMovementRange": "Advanced Token Movement: this path exceeds your movement range. Choose a shorter path.",
+      "PathPreviewLimit": "Path preview is limited to 24 tiles to avoid a very large grid ({distance} tiles requested).",
+      "MissingWalkSpeed": "This actor has no walking speed; using 6 grid units for movement."
+    },
+    "Errors": {
+      "Foundry14Required": "Advanced Token Movement requires Foundry VTT 14 or newer.",
+      "CanvasNotReady": "Advanced Token Movement: canvas is not ready",
+      "SceneChangedDuringSocketRequest": "Advanced Token Movement: scene changed during socket request",
+      "CameraCoordinatesMustBeFinite": "Advanced Token Movement: camera coordinates must be finite",
+      "InvalidCameraZoom": "Advanced Token Movement: invalid camera zoom",
+      "CameraFramingNeedsPositions": "Advanced Token Movement: camera framing needs positions",
+      "InvalidFramingRectangle": "Advanced Token Movement: invalid framing rectangle",
+      "OnlyGMMayBroadcastCameraFraming": "Advanced Token Movement: only a GM may broadcast camera framing",
+      "MissingColorSetting": "Advanced Token Movement: missing color setting \"{name}\"",
+      "InvalidGridColor": "Advanced Token Movement: invalid grid color \"{color}\"",
+      "DuplicateSocketHandler": "Duplicate socket handler: {name}",
+      "ActiveGMRequired": "Advanced Token Movement: an active GM is required to resolve wildcard sounds",
+      "SocketRequestTimedOut": "Advanced Token Movement: socket request {name} timed out",
+      "UnregisteredSocketHandler": "Unregistered Advanced Token Movement socket handler: {name}",
+      "UnknownSocketSender": "Advanced Token Movement: unknown socket sender",
+      "InvalidWildcardSoundPath": "Advanced Token Movement: invalid wildcard sound path",
+      "SocketSenderDoesNotOwnToken": "Advanced Token Movement: socket sender does not own the token",
+      "InvalidDragOwner": "Advanced Token Movement: invalid drag owner",
+      "InvalidSocketArguments": "Advanced Token Movement: invalid socket arguments",
+      "WildcardSoundsRequireGM": "Wildcard sounds require a GM request",
+      "InvalidGMSocketRequest": "Advanced Token Movement: invalid GM socket request",
+      "InvalidMovementSpeed": "Advanced Token Movement: invalid {mode} movement speed",
+      "InvalidWalkMovementSpeed": "Advanced Token Movement: invalid walk movement speed",
+      "UnknownCreatureSize": "Advanced Token Movement: unknown creature size",
+      "UnknownOccupyingCreatureSize": "Advanced Token Movement: unknown occupying creature size",
+      "UnsupportedDiagonalRule": "Advanced Token Movement: unsupported diagonal rule \"{rule}\"",
+      "OffsetNotFound": "Could not find offset",
+      "NoTokenOffsets": "getTopLeftTileFromToken - offsets.length === 0. Used pos: x:{x} y{y}",
+      "MissingFoundryMethod": "Advanced Token Movement: missing Foundry method {method}",
+      "CannotSpecifyPriorityWithComparator": "Cannot specify priority when using comparator",
+      "PriorityRequiredWithoutComparator": "Must specify priority when no comparator is provided"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+<section class="flexcol scrollable advanced-token-movement-color-settings">
+    {{#each colorSettingsData}}
+    <fieldset aria-describedby="{{@root.rootId}}-{{this.colorKey}}-hint">
+        <legend>{{this.name}}</legend>
+        <p class="hint" id="{{@root.rootId}}-{{this.colorKey}}-hint">{{this.hint}}</p>
+        {{formGroup this.colorField value=this.colorValue name=this.colorKey label=this.colorLabel hint="" rootId=@root.rootId localize=true}}
+        {{formGroup this.opacityField value=this.opacityValue name=this.opacityKey label=this.opacityLabel hint="" rootId=@root.rootId localize=true}}
+    </fieldset>
+    {{/each}}
+</section>

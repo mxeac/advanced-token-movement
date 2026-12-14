@@ -1,0 +1,22 @@
+{
+  "id": "advanced-token-movement",
+  "title": "Advanced Token Movement",
+  "version": "1.0.0",
+  "url": "https://github.com/mxeac/advanced-token-movement",
+  "manifest": "https://github.com/mxeac/advanced-token-movement/releases/latest/download/module.json",
+  "download": "https://github.com/mxeac/advanced-token-movement/releases/download/v1.0.0/module.zip",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "esmodules": ["scripts/main.mjs"],
+  "styles": ["styles/settings.css"],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "socket": true
+}

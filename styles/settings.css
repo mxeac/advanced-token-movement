@@ -1,0 +1,52 @@
+#settings-config [data-category="advanced-token-movement"] {
+    gap: var(--spacer-16);
+}
+
+#advanced-token-movement-colors [data-application-part="config"],
+.advanced-token-movement-section-menu [data-application-part="config"] {
+    margin-right: 0;
+    padding-right: 0;
+    scrollbar-gutter: auto;
+}
+
+#advanced-token-movement-colors [data-application-part="config"].has-scrollbar,
+.advanced-token-movement-section-menu [data-application-part="config"].has-scrollbar {
+    margin-right: calc(-1 * var(--scroll-margin));
+    padding-right: var(--scroll-margin);
+}
+
+#advanced-token-movement-colors .advanced-token-movement-color-settings {
+    gap: var(--spacer-16);
+}
+
+#advanced-token-movement-colors .window-content {
+    min-height: 0;
+}
+
+#advanced-token-movement-colors [data-application-part="config"] {
+    flex: 1 1 0%;
+    min-height: 0;
+}
+
+.advanced-token-movement-section-menu .advanced-token-movement-section-settings {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.advanced-token-movement-section-menu .advanced-token-movement-section-settings > fieldset + .form-group,
+.advanced-token-movement-section-menu .advanced-token-movement-section-settings > fieldset + fieldset,
+#advanced-token-movement-camera-settings .advanced-token-movement-section-settings > .form-group + fieldset,
+#advanced-token-movement-movement-settings .advanced-token-movement-section-settings > .form-group + .form-group,
+#advanced-token-movement-animation-settings .advanced-token-movement-section-settings > .form-group + .form-group,
+#advanced-token-movement-previews-settings .advanced-token-movement-section-settings > .form-group + .form-group,
+#advanced-token-movement-camera-settings .advanced-token-movement-section-settings > .form-group + .form-group,
+#advanced-token-movement-audio-settings .advanced-token-movement-section-settings > .form-group + .form-group {
+    margin-top: var(--spacer-16);
+}
+
+.advanced-token-movement-section-menu .form-group:has(> .form-fields > input[type="checkbox"]) > .form-fields {
+    flex: 0 0 auto;
+    width: auto;
+}
+
+
