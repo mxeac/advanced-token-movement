@@ -10,7 +10,7 @@ async function explorationBroadcastJumpTo(tokenId, offset) {
 function explorationHandleJumpTo(tokenId, offset) {
   const token = canvas.tokens?.get(tokenId);
   if (!token) return;
-  token.jumpHandler.enqueueJumps([offset], false, true);
+  token.jumpHandler.followPosition(offset);
   token.queuedPositionOffset = offset;
 }
 export {

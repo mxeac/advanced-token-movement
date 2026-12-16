@@ -73,8 +73,6 @@ function revertScaleMultiplier(mesh, finalMultiplier, duration) {
   });
 }
 export {
-  animatePropertyDelta,
-  animatePropertyRatio,
   revertRotation,
   revertScaleMultiplier
 };

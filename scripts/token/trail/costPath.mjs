@@ -1,10 +1,9 @@
 
 import { MinHeap } from "../../structures/minHeap.mjs";
-import { diagonalStepCost } from "../../utils/diagonals.mjs";
-import { CUBE_NEIGHBORS, SQ_DIRS } from "../../utils/directions.mjs";
+import { getNeighborOffsets } from "../../utils/getNeighbours.mjs";
 import { maxMovementRange } from "../../utils/movement.mjs";
 import { createMovementSearch } from "../pathfinding/movementSearch.mjs";
-function costPath(start, goal, token, mode, uncap) {
+function costPath(start, goal, token, mode) {
   const stateKey = (t, p) => `${t.j},${t.i},${p}`;
   const heap = new MinHeap((a, b) => {
     if (a.cost !== b.cost) return a.cost - b.cost;
@@ -20,7 +19,6 @@ function costPath(start, goal, token, mode, uncap) {
     parity: start.parity
   });
   let foundKey = null;
-  const isHexagonal = !!canvas?.grid?.isHexagonal;
   const search = token.pathStateManager?.getMovementSearch?.(mode) ?? createMovementSearch(token, mode);
   if ((start.i !== goal.i || start.j !== goal.j) && search.occupancyAt(goal).blocked)
     return [];
@@ -36,27 +34,11 @@ function costPath(start, goal, token, mode, uncap) {
       foundKey = curKey;
       break;
     }
-    let neighbors;
-    if (isHexagonal) {
-      const hexGrid = canvas.grid;
-      const cube = hexGrid.offsetToCube(cur);
-      neighbors = CUBE_NEIGHBORS.map(({ dq, dr, ds }) => {
-        const nbCube = {
-          q: cube.q + dq,
-          r: cube.r + dr,
-          s: cube.s + ds
-        };
-        return hexGrid.cubeToOffset(nbCube);
-      });
-    } else {
-      neighbors = SQ_DIRS.map((d) => ({
-        j: cur.j + d.j,
-        i: cur.i + d.i
-      }));
-    }
+    const neighbors = getNeighborOffsets(cur.j, cur.i).map((d) => ({
+      j: cur.j + d.j,
+      i: cur.i + d.i
+    }));
     for (const nb of neighbors) {
-      const isDiag = !isHexagonal && nb.j !== cur.j && nb.i !== cur.i;
-      if (!Number.isFinite(diagonalStepCost(isDiag, parity ^ (isDiag ? 1 : 0)))) continue;
       const step = search.stepCost(cur, nb, parity);
       const newParity = step.parity;
       const nbKey = stateKey(nb, newParity);
@@ -87,7 +69,7 @@ function costPath(start, goal, token, mode, uncap) {
       cost: dist.get(k),
       parity: +ps,
       mode,
-      validRange: uncap ? true : dist.get(k) <= max
+      validRange: dist.get(k) <= max
     });
     k = prev.get(k);
   }

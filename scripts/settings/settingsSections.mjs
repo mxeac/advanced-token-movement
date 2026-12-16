@@ -7,7 +7,7 @@ import { ScrollableSettingsMixin } from "./scrollableSettingsMixin.mjs";
 const SETTINGS_MENUS = [
   { key: "movement", label: "Movement", icon: "fa-solid fa-route", keys: [
     "outOfCombatMovementMode", "inCombatMovementMode",
-    "enableUnlimitedExploration", "allowMovementBeyondRange"
+    "allowMovementBeyondRange"
   ] },
   { key: "animation", label: "Animation", icon: "fa-solid fa-film", keys: ["tokenSpeed", "jumpScaling"] },
   { key: "previews", label: "Preview", icon: "fa-solid fa-eye", keys: [

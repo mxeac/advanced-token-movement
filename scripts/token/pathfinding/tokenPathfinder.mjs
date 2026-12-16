@@ -1,12 +1,7 @@
 
-import {
-  getMovementBehaviour
-} from "../../settings/enableGrid.mjs";
-import { isExplorationUncapped } from "../../settings/uncapExploration.mjs";
 import { MinHeap } from "../../structures/minHeap.mjs";
-import { diagonalStepCost } from "../../utils/diagonals.mjs";
 import { getNeighborOffsets } from "../../utils/getNeighbours.mjs";
-import { movementRangesEqual } from "../../utils/movement.mjs";
+import { maxMovementRange, movementRangesEqual } from "../../utils/movement.mjs";
 import { getRowsCol } from "../../utils/rowsCols.mjs";
 import {
   getOccupiedTiles,
@@ -21,7 +16,6 @@ var maxDistanceWarned = false;
 var ReachData = class {
   anchor;
   movementData = null;
-  uncapped = null;
   mode = null;
   parity = 0;
   tiles = [];
@@ -49,7 +43,6 @@ var TokenPathStateManager = class {
   _baseReach = new ReachData();
   _pathPreview = new ReachData();
   cachedMovementData = null;
-  cachedUncapped = null;
   _movementSearch = null;
   getMovementSearch(mode) {
     const revision = getMovementSearchRevision();
@@ -64,9 +57,6 @@ var TokenPathStateManager = class {
   }
   get basePaintedKeys() {
     return this._baseReach.paintedKeys;
-  }
-  get baseReachableTiles() {
-    return this._baseReach.tiles;
   }
   get baseReachableKeys() {
     return this._baseReach.tileKeys;
@@ -94,7 +84,7 @@ var TokenPathStateManager = class {
     return { mode, ranges };
   }
   async initBaseReach(context) {
-    let { currentTile, force, behaviour, uncap, mode } = context ?? {};
+    let { currentTile, force, mode } = context ?? {};
     if (force) this._movementSearch = null;
     const trail = this.token.movementPath?._path ?? [];
     const jumpOrigin = this.token.dragActionHandler.currentAction === "jump" && isDndMovementActor(this.token.actor) ? trail[jumpTakeoffIndex(trail)] : null;
@@ -102,34 +92,28 @@ var TokenPathStateManager = class {
     if (currentTile.parity === void 0 && currentTile.i === trail[0]?.i && currentTile.j === trail[0]?.j)
       currentTile = trail[0];
     const movementData = this.getCurrentMovementData();
-    behaviour ??= getMovementBehaviour();
-    uncap ??= behaviour === "Exploration" && isExplorationUncapped();
     mode ??= movementData.mode;
-    const cacheIsValid = !this.movementDataHasChanged(movementData, this._baseReach) && this._baseReach.isAnchorValid(currentTile) && this._baseReach.uncapped === uncap && this._baseReach.mode === mode && this._baseReach.parity === (currentTile.parity ?? 0) && this._baseReach.usedMovement === (jumpOrigin?.cost ?? this.token.movementPath.first?.cost ?? 0) && !force;
+    const cacheIsValid = !this.movementDataHasChanged(movementData, this._baseReach) && this._baseReach.isAnchorValid(currentTile) && this._baseReach.mode === mode && this._baseReach.parity === (currentTile.parity ?? 0) && this._baseReach.usedMovement === (jumpOrigin?.cost ?? this.token.movementPath.first?.cost ?? 0) && !force;
     if (cacheIsValid) return;
     await this.buildTileCache(this._baseReach, {
       currentTile,
       usedMovement: jumpOrigin?.cost ?? this.token.movementPath.first?.cost ?? 0,
       parity: currentTile.parity ?? 0,
       movementData,
-      uncap,
       mode
     });
   }
   async updatePathReach(context) {
-    let { currentTile, usedMovement, behaviour, uncap, mode } = context;
+    let { currentTile, usedMovement, mode } = context;
     const movementData = this.getCurrentMovementData();
-    behaviour ??= getMovementBehaviour();
-    uncap ??= behaviour === "Exploration" && isExplorationUncapped();
     mode ??= this.token.dragActionHandler.currentAction;
-    const cacheIsValid = !this.movementDataHasChanged(movementData, this._pathPreview) && this._pathPreview.isAnchorValid(currentTile) && this._pathPreview.uncapped === uncap && this._pathPreview.mode === mode && this._pathPreview.usedMovement === usedMovement && this._pathPreview.parity === currentTile.parity;
+    const cacheIsValid = !this.movementDataHasChanged(movementData, this._pathPreview) && this._pathPreview.isAnchorValid(currentTile) && this._pathPreview.mode === mode && this._pathPreview.usedMovement === usedMovement && this._pathPreview.parity === currentTile.parity;
     if (cacheIsValid) return;
     await this.buildTileCache(this._pathPreview, {
       currentTile,
       usedMovement,
       parity: currentTile.parity,
       movementData,
-      uncap,
       mode
     });
   }
@@ -137,9 +121,7 @@ var TokenPathStateManager = class {
     if (!this.token.isOwner) return;
     cache.clear();
     this.cachedMovementData = options.movementData;
-    this.cachedUncapped = options.uncap;
     cache.movementData = options.movementData;
-    cache.uncapped = options.uncap;
     cache.mode = options.mode;
     cache.usedMovement = options.usedMovement ?? 0;
     cache.parity = options.parity ?? 0;
@@ -236,21 +218,15 @@ var TokenPathStateManager = class {
     const reached = this.ensureReached(ROWS, COLS);
     const cost = this.ensureCost(ROWS, COLS);
     const costIdx = (x, y, parity) => baseIdx(x, y) << 1 | parity;
-    let maxRange;
-    if (options.uncap) {
-      maxRange = 24;
-    } else {
-      maxRange = movementRanges.length ? Math.max(...movementRanges.map((r) => r.value)) : 0;
-      maxRange /= canvas.grid?.distance ?? 1;
-      if (options?.usedMovement) maxRange -= options.usedMovement;
-      if (maxRange > 24 && !maxDistanceWarned) {
-        ui.notifications?.warn(
-          format("Notifications.PathPreviewLimit", { distance: maxRange.toFixed(1) })
-        );
-        maxDistanceWarned = true;
-      }
-      maxRange = Math.min(24, maxRange);
+    let maxRange = maxMovementRange(movementRanges) / (canvas.grid?.distance ?? 1);
+    if (options?.usedMovement) maxRange -= options.usedMovement;
+    if (maxRange > 24 && !maxDistanceWarned) {
+      ui.notifications?.warn(
+        format("Notifications.PathPreviewLimit", { distance: maxRange.toFixed(1) })
+      );
+      maxDistanceWarned = true;
     }
+    maxRange = Math.min(24, maxRange);
     cache.anchor = options.currentTile;
     const { j: originX, i: originY } = cache.anchor;
     const open = new MinHeap((a, b) => {
@@ -280,17 +256,11 @@ var TokenPathStateManager = class {
           (current.cost + (options.usedMovement ?? 0)) * (canvas.grid?.distance ?? 1)
         );
       }
-      const neighbors = getNeighborOffsets(
-        current.j,
-        current.i,
-        isHexagonal
-      );
+      const neighbors = getNeighborOffsets(current.j, current.i);
       for (const dir of neighbors) {
         const nx = current.j + dir.j;
         const ny = current.i + dir.i;
         if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
-        const isDiagonal = !isHexagonal && dir.j !== 0 && dir.i !== 0;
-        if (!Number.isFinite(diagonalStepCost(isDiagonal, parity ^ (isDiagonal ? 1 : 0)))) continue;
         const destination = { j: nx, i: ny };
         const step = search.stepCost(current, destination, parity);
         const nIdx = costIdx(nx, ny, step.parity);

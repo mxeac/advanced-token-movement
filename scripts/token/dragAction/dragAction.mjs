@@ -53,9 +53,6 @@ var DragActionHandler = class {
     const multiplier = hasJumpRunUp(trail, this.token) ? 2 : 1;
     return ranges.map((range) => ({ ...range, value: spent + range.value * multiplier }));
   }
-  hasSnapshot() {
-    return this.movementData.length > 0;
-  }
 };
 export {
   DragActionHandler

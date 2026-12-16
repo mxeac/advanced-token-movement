@@ -169,4 +169,4 @@ function destroyFilters(displayObject) {
   for (const filter of displayObject?.filters ?? []) filter.destroy();
 }
 
-export { historyPaths, HoverMovementHistory };
+export { HoverMovementHistory };

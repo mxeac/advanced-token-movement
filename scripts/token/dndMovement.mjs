@@ -13,16 +13,13 @@ function dndMovementSpeed(actor, mode) {
   const speed = speeds[key];
   if (typeof speed !== "number" || !Number.isFinite(speed) || speed < 0)
     throw new Error(format("Errors.InvalidMovementSpeed", { mode: key }));
-  if (hasWalkFallback(mode) && speed === 0) {
+  if (CONFIG.DND5E.movementTypes[mode]?.walkFallback && speed === 0) {
     const walk = speeds.walk;
     if (typeof walk !== "number" || !Number.isFinite(walk) || walk < 0)
       throw new Error(localize("Errors.InvalidWalkMovementSpeed"));
     return walk;
   }
   return speed;
-}
-function hasWalkFallback(mode) {
-  return mode === "swim" || mode === "climb" || !!CONFIG.DND5E.movementTypes?.[mode]?.walkFallback;
 }
 function jumpTakeoffIndex(trail) {
   let index = trail.length - 1;

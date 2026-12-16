@@ -47,7 +47,6 @@ var NavGrid = class {
   rebuildNavGrid() {
     const buildId = ++this._buildId;
     const grid = canvas?.grid;
-    const isHexagonal = !!grid.isHexagonal;
     const worldFrom = { x: 0, y: 0 };
     const worldTo = { x: 0, y: 0 };
     const { ROWS, COLS } = getRowsCol();
@@ -60,7 +59,7 @@ var NavGrid = class {
         if (buildId !== this._buildId) return;
         const current = { i, j };
         newNavGrid[i][j] = { offset: current, connections: [] };
-        const neighbors = getNeighborOffsets(j, i, isHexagonal);
+        const neighbors = getNeighborOffsets(j, i);
         for (const dir of neighbors) {
           const nx = current.j + dir.j;
           const ny = current.i + dir.i;
@@ -94,13 +93,12 @@ var NavGrid = class {
   updateNavGridForCells(cells) {
     if (!this._navGrid.length) this.rebuildNavGrid();
     const grid = canvas.grid;
-    const isHex = !!grid.isHexagonal;
     const worldFrom = { x: 0, y: 0 };
     const worldTo = { x: 0, y: 0 };
     for (const { row: i, col: j } of cells) {
       const cell = this._navGrid[i]?.[j];
       if (!cell) continue;
-      for (const d of getNeighborOffsets(j, i, isHex)) {
+      for (const d of getNeighborOffsets(j, i)) {
         const ni = i + d.i, nj = j + d.j;
         if (ni < 0 || nj < 0 || ni >= this._navGrid.length || nj >= this._navGrid[0].length)
           continue;

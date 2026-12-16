@@ -3,11 +3,9 @@ import { MODULE_ID } from "../../constants.mjs";
 import { drawFloatingTokenLabel } from "../../pixi/floatingDistanceLabel.mjs";
 import { drawHexTilesLarge } from "../../pixi/hex/drawHexTilesLarge.mjs";
 import { drawHexTilesSmall } from "../../pixi/hex/drawHexTilesSmall.mjs";
-import { drawHexStroke } from "../../pixi/hex/hexStroke.mjs";
 import { MovementIconRenderer } from "../../pixi/movementIcons.mjs";
 import { PathRenderer } from "../../pixi/path.mjs";
 import { ReticuleFilter } from "../../pixi/recticuleFilter.mjs";
-import { drawSquareStroke } from "../../pixi/square/drawSquareStroke.mjs";
 import { drawSquareTilesLarge } from "../../pixi/square/drawSquareTilesLarge.mjs";
 import { drawSquareTilesSmall } from "../../pixi/square/drawSquareTilesSmall.mjs";
 import { TileRegionFilter } from "../../pixi/tileRegionFilter.mjs";
@@ -26,6 +24,7 @@ import {
 } from "../../settings/gridColor.mjs";
 import { socketlibSocket } from "../../socket/_socket.mjs";
 import { getFillColorAlpha } from "../../utils/color.mjs";
+import { getRowsCol } from "../../utils/rowsCols.mjs";
 import { getTokenGrid, getTokenGridScale } from "../../utils/tokenGrid.mjs";
 import {
   getOccupiedTiles,
@@ -39,7 +38,6 @@ var TokenGridPainter = class {
   constructor(token) {
     this.token = token;
   }
-  _strokeGraphics = null;
   _fillGraphics = null;
   _textContainer = null;
   _reticuleSprites = [];
@@ -76,8 +74,7 @@ var TokenGridPainter = class {
       basePaintedKeys: this.token.pathStateManager.basePaintedKeys,
       previewPaintedTiles: this.token.pathStateManager.pathPaintedTiles,
       previewDistMap: this.token.pathStateManager.pathDistanceMap,
-      currentMode: this.token.dragActionHandler.currentAction,
-      uncapped: this.token.pathStateManager.cachedUncapped
+      currentMode: this.token.dragActionHandler.currentAction
     });
   }
   paint(colorConfig, path, movementData, localData, isOtherUser = !localData) {
@@ -168,38 +165,6 @@ var TokenGridPainter = class {
     this.clearLabel();
     this._teleportPreview = true;
     return true;
-  }
-  _paintStroke() {
-    const gridSize = getTokenGrid(this.token).size;
-    if (!this._strokeGraphics) {
-      this._strokeGraphics = new PIXI.Graphics();
-      this._strokeGraphics.filters = [
-        foundry.canvas.rendering.filters.VisionMaskFilter.create()
-      ];
-    }
-    const { rgb, alpha } = getGridColorSetting(
-      STROKE_COLOR,
-      STROKE_OPACITY,
-      DEFAULT_STROKE_COLOR,
-      DEFAULT_STROKE_OPACITY
-    );
-    const isHexagonal = !!canvas.grid?.isHexagonal;
-    const strokeFn = isHexagonal ? drawHexStroke : drawSquareStroke;
-    const strokeGfx = strokeFn(
-      this.token.pathStateManager.basePaintedTiles,
-      this.token.pathStateManager.basePaintedKeys,
-      gridSize,
-      rgb,
-      alpha,
-      this._strokeGraphics
-    );
-    strokeGfx.zIndex = -1;
-    const layer = canvas.layers.find((l) => l.options?.name === "grid");
-    if (!layer) {
-      console.warn("Could not find grid layer");
-      return;
-    }
-    layer.addChild(strokeGfx);
   }
   _paintReticuleShader(layer, colorConfig, gridSize, effectiveAlpha, centers, {skipFirst = false, firstGridSize = gridSize, drawConnectors = true} = {}) {
     const app = canvas?.app;
@@ -338,8 +303,7 @@ var TokenGridPainter = class {
     this._tileSprite.position.set(0, 0);
     this._tileSprite.width = dims.width;
     this._tileSprite.height = dims.height;
-    const cols = Math.ceil(dims.width / gridSize);
-    const rows = Math.ceil(dims.height / gridSize);
+    const { COLS: cols, ROWS: rows } = getRowsCol(getTokenGrid(this.token));
     const reachableMaskBuf = new Uint8Array(cols * rows * 4);
     const reachableColorBuf = new Uint8Array(cols * rows * 4);
     const strokeMaskBuf = new Uint8Array(cols * rows * 4);
@@ -357,19 +321,21 @@ var TokenGridPainter = class {
     path.forEach((p, idx) => pathIndex.set(`${p.j},${p.i}`, idx));
     const idxOf = (jj, ii) => pathIndex.get(`${jj},${ii}`) ?? -1;
     const consec = (a, b) => a >= 0 && b >= 0 && Math.abs(a - b) === 1;
+    const cornerMaskAt = (j, i) => {
+      const top = idxOf(j, i - 1);
+      const right = idxOf(j + 1, i);
+      const bottom = idxOf(j, i + 1);
+      const left = idxOf(j - 1, i);
+      return (consec(top, left) ? 1 : 0)
+        | (consec(top, right) ? 2 : 0)
+        | (consec(bottom, left) ? 4 : 0)
+        | (consec(bottom, right) ? 8 : 0);
+    };
     const tilesForPath = path.map((p) => {
       const entry = costMap.get(`${p.j},${p.i}`);
       const cost = entry?.cost ?? Infinity;
       const valid = entry?.validRange ?? false;
-      const iTop = idxOf(p.j, p.i - 1);
-      const iRight = idxOf(p.j + 1, p.i);
-      const iBottom = idxOf(p.j, p.i + 1);
-      const iLeft = idxOf(p.j - 1, p.i);
-      let cornerMask = 0;
-      if (consec(iTop, iLeft)) cornerMask |= 1;
-      if (consec(iTop, iRight)) cornerMask |= 2;
-      if (consec(iBottom, iLeft)) cornerMask |= 4;
-      if (consec(iBottom, iRight)) cornerMask |= 8;
+      const cornerMask = cornerMaskAt(p.j, p.i);
       return {
         j: p.j,
         i: p.i,
@@ -397,15 +363,7 @@ var TokenGridPainter = class {
         validRange,
         uncapped
       );
-      const iTop = idxOf(j, i - 1);
-      const iRight = idxOf(j + 1, i);
-      const iBottom = idxOf(j, i + 1);
-      const iLeft = idxOf(j - 1, i);
-      let cornerMask = 0;
-      if (consec(iTop, iLeft)) cornerMask |= 1;
-      if (consec(iTop, iRight)) cornerMask |= 2;
-      if (consec(iBottom, iLeft)) cornerMask |= 4;
-      if (consec(iBottom, iRight)) cornerMask |= 8;
+      const cornerMask = cornerMaskAt(j, i);
       if (!inTrail) {
         reachableMaskBuf[idx + 0] = 255;
         reachableMaskBuf[idx + 1] = w > 1 ? 0 : cornerMask;
@@ -512,8 +470,6 @@ var TokenGridPainter = class {
     this.clearLabel();
     this._fillGraphics?.destroy();
     this._fillGraphics = null;
-    this._strokeGraphics?.destroy();
-    this._strokeGraphics = null;
     this._pathRenderer?.destroy();
     this._pathRenderer = null;
     this._pathGridSize = null;

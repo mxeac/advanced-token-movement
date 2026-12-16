@@ -10,9 +10,9 @@
       "Off": "OFF"
     },
     "Settings": {
-      "AllowMovementBeyondRange": {
-        "Name": "Allow Movement Beyond Range",
-        "Hint": "Allows players to complete a movement beyond a token's available range. GMs can always move beyond range."
+      "UnlimitedMovement": {
+        "Name": "Unlimited Movement",
+        "Hint": "Allow players to move beyond a token's movement allowance in Tactical and Exploration modes while still highlighting out-of-range paths. GMs can always move beyond range."
       },
       "AutoPathKeybinding": {
         "Name": "Auto Pathing",
@@ -113,10 +113,6 @@
       "TokenSpeed": {
         "Name": "Token Speed",
         "Hint": "Time (in seconds) a token takes to move one grid square. Lower = faster. Also impacts other animation speeds."
-      },
-      "EnableUnlimitedExploration": {
-        "Name": "Enable Unlimited Exploration",
-        "Hint": "Allows tokens to move an unlimited distance while moving in Exploration mode."
       }
     },
     "SettingsSections": {
@@ -249,7 +245,6 @@
       "InvalidWalkMovementSpeed": "Advanced Token Movement: invalid walk movement speed",
       "UnknownCreatureSize": "Advanced Token Movement: unknown creature size",
       "UnknownOccupyingCreatureSize": "Advanced Token Movement: unknown occupying creature size",
-      "UnsupportedDiagonalRule": "Advanced Token Movement: unsupported diagonal rule \"{rule}\"",
       "OffsetNotFound": "Could not find offset",
       "NoTokenOffsets": "getTopLeftTileFromToken - offsets.length === 0. Used pos: x:{x} y{y}",
       "MissingFoundryMethod": "Advanced Token Movement: missing Foundry method {method}",

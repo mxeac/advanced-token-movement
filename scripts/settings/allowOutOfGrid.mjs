@@ -3,8 +3,8 @@ import { MODULE_ID } from "../constants.mjs";
 var ALLOW_PATH_BEYOND_RANGE = "allowMovementBeyondRange";
 function registerAllowPathBeyondRangeSetting() {
   game.settings?.register(MODULE_ID, ALLOW_PATH_BEYOND_RANGE, {
-    name: "ADVANCED_TOKEN_MOVEMENT.Settings.AllowMovementBeyondRange.Name",
-    hint: "ADVANCED_TOKEN_MOVEMENT.Settings.AllowMovementBeyondRange.Hint",
+    name: "ADVANCED_TOKEN_MOVEMENT.Settings.UnlimitedMovement.Name",
+    hint: "ADVANCED_TOKEN_MOVEMENT.Settings.UnlimitedMovement.Hint",
     scope: "world",
     config: true,
     default: false,

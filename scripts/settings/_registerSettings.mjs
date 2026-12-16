@@ -10,10 +10,8 @@ import { registerGridMovementSoundSetting } from "./gridSound.mjs";
 import { registerScaleJumpFactorSetting } from "./jumpPercent.mjs";
 import { registerMoveCameraOnHoldSetting } from "./moveCameraOnHold.mjs";
 import { registerTokenMoveSpeedSetting } from "./tokenSpeed.mjs";
-import { registerUncapExplorationSetting } from "./uncapExploration.mjs";
 function registerSettings() {
   registerMovementBehaviourSetting();
-  registerUncapExplorationSetting();
   registerGridMovementSoundSetting();
   registerGridColorSettings();
   registerBonusMovementSetting();

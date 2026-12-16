@@ -1,7 +1,7 @@
 
 import { getFillColorAlpha } from "../../utils/color.mjs";
 import { getOccupiedTiles, getTopLeftTile } from "../../utils/tiles.mjs";
-import { relDirs } from "./hexStroke.mjs";
+import { getHexNeighborOffsets } from "../../utils/directions.mjs";
 function drawHexTilesLarge(_gridSize, token, colorConfig, g, _size, path, _pathSet, ranges, maxRange, localData) {
   const shapeCubes = computeShapeCubes(token);
   const { costMap, tileSet } = buildHexCostMap(path, shapeCubes);
@@ -75,7 +75,7 @@ function drawHexFootprint(colorConfig, g, path, ranges, maxRange, localData, cos
     );
     g.beginFill(fill.rgb, fill.alpha);
     g.lineStyle(0);
-    const dirs = relDirs(j, i);
+    const dirs = getHexNeighborOffsets(j, i);
     const { x: cx, y: cy } = canvas.grid.getCenterPoint({ i, j });
     for (let a = 0; a < 6; a++) {
       const { j: dj0, i: di0 } = dirs[a];
@@ -86,7 +86,7 @@ function drawHexFootprint(colorConfig, g, path, ranges, maxRange, localData, cos
       const hasSecond = hasTile(j + dj2, i + di2);
       const [
         c,
-        _prev,
+        ,
         next,
         nextEdge,
         cCenterOuterL,

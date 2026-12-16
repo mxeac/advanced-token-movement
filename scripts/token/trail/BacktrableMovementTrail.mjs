@@ -1,7 +1,6 @@
 
 import { navGrid } from "../../navGrid/navGrid.mjs";
 import { isAutoPathEnabled } from "../../settings/autoPath.mjs";
-import { diagonalStepCost } from "../../utils/diagonals.mjs";
 import { maxMovementRange } from "../../utils/movement.mjs";
 import {
   getTokenTopLeftFromAnchorOffset,
@@ -53,7 +52,6 @@ var MovementPathTracker = class {
   _path = [];
   _recentTileIndexMap = new Map();
   _token;
-  uncapped = null;
   failedSearch = null;
   get first() {
     return this._path[0];
@@ -84,7 +82,6 @@ var MovementPathTracker = class {
       target.i,
       target.j,
       mode,
-      this.uncapped,
       autoPath,
       this._token.document.width,
       this._token.document.height
@@ -100,8 +97,7 @@ var MovementPathTracker = class {
       start,
       target,
       this._token,
-      mode,
-      this.uncapped ?? false
+      mode
     );
     this.failedSearch = path.length ? null : { key, revision };
     if (autoPath) {
@@ -137,7 +133,7 @@ var MovementPathTracker = class {
         const dx = step.j - prev.j;
         const dy = step.i - prev.i;
         if (Math.abs(dx) > 1 || Math.abs(dy) > 1) break;
-        if (!Number.isFinite(diagonalStepCost(dx !== 0 && dy !== 0, prev.parity ^ 1))) break;
+        if (!getTokenGrid(this._token).getAdjacentOffsets(prev).some((offset) => offset.i === step.i && offset.j === step.j)) break;
         if (!isLegalStep(prev, { ...step }, width, height, this._token) || rules.at(getTokenTopLeftFromAnchorOffset(this._token, step)).blocked) {
           break;
         }
@@ -213,12 +209,11 @@ var MovementPathTracker = class {
       const step = searches.get(mode).stepCost(prev, cur, prev.parity);
       cur.parity = step.parity;
       cur.cost = prev.cost + step.cost;
-      cur.validRange = this.uncapped ? true : cur.cost <= max;
+      cur.validRange = cur.cost <= max;
     }
   }
   reset(context) {
-    const { start, uncap = false } = context ?? {};
-    this.uncapped = uncap;
+    const { start } = context ?? {};
     this.failedSearch = null;
     const origin = start ?? getTopLeftTileFromToken(this._token) ?? { i: 0, j: 0 };
     this._path = [

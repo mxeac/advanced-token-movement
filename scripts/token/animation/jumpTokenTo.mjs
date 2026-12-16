@@ -39,24 +39,41 @@ var TokenJumpHandler = class {
     setTokenFacing(this.token, source.rotation);
     this.syncPosition();
   }
+  followPosition(pos) {
+    const mesh = this.token.mesh;
+    if (!mesh) return;
+    const end = getTokenCenterFromAnchorOffset(this.token, pos);
+    const rotation = isAutoRotateEnabled()
+      ? movementRotation(mesh.position, end) : null;
+    if (!this.isJumping) {
+      this.baseScaleX = mesh.scale.x;
+      this.baseScaleY = mesh.scale.y;
+    }
+    this.restorePosition({
+      x: end.x - this.token.w / 2,
+      y: end.y - this.token.h / 2,
+      rotation: rotation ?? this.token.document.rotation
+    });
+  }
   getRotationTarget() {
     return Math.clamp(this.smoothedVx * 0.05, -Math.PI / 8, Math.PI / 8);
   }
-  async enqueueJumps(trail, isCaller, lastOnly) {
+  async enqueueJumps(trail, isCaller) {
     const revision = this.interruptionRevision;
-    while (this.isJumping && !lastOnly) await this.jumpPromise;
+    while (this.isJumping) await this.jumpPromise;
     if (revision !== this.interruptionRevision) return false;
     this.trailQueue.push(...trail);
     if (this.isJumping) return this.jumpPromise;
-    const promise = this.jumpPromise = this.jumpLoop(isCaller, lastOnly);
+    const promise = this.jumpPromise = this.jumpLoop(isCaller);
     try {
       return await promise;
     } finally {
       if (this.jumpPromise === promise) this.jumpPromise = null;
     }
   }
-  async jumpLoop(isCaller, lastOnly) {
+  async jumpLoop(isCaller) {
     this.isJumping = true;
+    const revision = this.interruptionRevision;
     try {
       this.baseScaleX = this.token.mesh?.scale._x ?? 1;
       this.baseScaleY = this.token.mesh?.scale._y ?? 1;
@@ -65,22 +82,17 @@ var TokenJumpHandler = class {
       let i = 0;
       while (this.trailQueue.length) {
         while (this.trailQueue.length) {
-          if (lastOnly) {
-            const last = this.trailQueue[this.trailQueue.length - 1];
+          if (isCaller && game.paused && !game.user?.isGM) {
             this.trailQueue = [];
-            await this.singleJump(last, isCaller, i, { rotateTowardsDirection, playSound: false });
-          } else {
-            if (isCaller && game.paused && !game.user?.isGM) {
-              this.trailQueue = [];
-              return false;
-            }
-            const next = this.trailQueue.shift();
-            const completed = await this.singleJump(next, isCaller, i++, { rotateTowardsDirection });
-            if (isCaller && !completed) {
-              this.trailQueue = [];
-              return false;
-            }
+            return false;
           }
+          const next = this.trailQueue.shift();
+          const completed = await this.singleJump(next, isCaller, i++, { rotateTowardsDirection });
+          if (isCaller && !completed) {
+            this.trailQueue = [];
+            return false;
+          }
+          if (revision !== this.interruptionRevision) return false;
         }
         await revertRotation(
           this.token.mesh,
@@ -147,7 +159,7 @@ var TokenJumpHandler = class {
           mesh.position.set(endX, endY);
           mesh.scale.set(this.baseScaleX, this.baseScaleY);
           this.syncPosition();
-          if (this.token.visible && options?.playSound !== false) {
+          if (this.token.visible) {
             const sound = getGridTravelSound(
               this.token.actor,
               pos.mode,

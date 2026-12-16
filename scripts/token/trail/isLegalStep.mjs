@@ -58,6 +58,5 @@ function isLegalStepHex(from, to, edgeTiles) {
   return true;
 }
 export {
-  isLegalStep,
-  isLegalStepHex
+  isLegalStep
 };

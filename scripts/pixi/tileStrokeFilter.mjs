@@ -105,9 +105,6 @@ var TileStrokeFilter = class extends PIXI.Filter {
     });
   }
   setMask(tex, cols, rows) {
-    const bt = tex.baseTexture;
-    bt.mipmap = PIXI.MIPMAP_MODES.OFF;
-    bt.scaleMode = PIXI.SCALE_MODES.NEAREST;
     this.uniforms.uMask = tex;
     this.uniforms.uMaskSize[0] = cols;
     this.uniforms.uMaskSize[1] = rows;

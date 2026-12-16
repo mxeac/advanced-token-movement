@@ -10,7 +10,6 @@ import {
   getGridSelectSound,
   getGridTravelSound
 } from "../settings/gridSound.mjs";
-import { isExplorationUncapped } from "../settings/uncapExploration.mjs";
 import { socketlibSocket } from "../socket/_socket.mjs";
 import { getTokenGrid, getTokenGridScale, isTinyHexToken } from "../utils/tokenGrid.mjs";
 import { getGameInterfaceVolume } from "../utils/volume.mjs";
@@ -174,13 +173,9 @@ function createAdvancedTokenClass(BaseTokenClass = CONFIG.Token.objectClass) {
       this.dragActionHandler.startDrag(this.movementDataProvider);
       const behaviour = getMovementBehaviour();
       event.interactionData.behaviour = behaviour;
-      const uncap = behaviour === "Exploration" && isExplorationUncapped();
-      event.interactionData.uncap = uncap;
-      this.movementPath.reset({ uncap });
+      this.movementPath.reset();
       await this.pathStateManager.initBaseReach({
         currentTile: anchorOffset,
-        behaviour,
-        uncap,
         force: true
       });
       await this.updatePathAndPaint();
@@ -195,7 +190,7 @@ function createAdvancedTokenClass(BaseTokenClass = CONFIG.Token.objectClass) {
         else this.previewAnimator.startPreview();
       }
     }
-    addToMovementTrail(offset, behaviour, uncap) {
+    addToMovementTrail(offset) {
       const mode = this.dragActionHandler.currentAction ?? "walk";
       const last = this.movementPath.update(offset, mode);
       if (!last) return;
@@ -205,11 +200,11 @@ function createAdvancedTokenClass(BaseTokenClass = CONFIG.Token.objectClass) {
           volume: getGameInterfaceVolume()
         });
       }
-      this.updatePathAndPaint({ last, behaviour, uncap });
+      this.updatePathAndPaint({ last });
       return last;
     }
     async updatePathAndPaint(context) {
-      let { last, behaviour, uncap } = context ?? {};
+      let { last } = context ?? {};
       last ??= this.movementPath.last;
       if (!last) return;
       if (this.movementPath._path.length === 1) {
@@ -220,8 +215,6 @@ function createAdvancedTokenClass(BaseTokenClass = CONFIG.Token.objectClass) {
       await this.pathStateManager.updatePathReach({
         currentTile: last,
         usedMovement: last.cost,
-        behaviour,
-        uncap,
         mode: this.dragActionHandler.currentAction
       });
       this.gridPainter.paintAndBroadcast();
@@ -238,8 +231,7 @@ function createAdvancedTokenClass(BaseTokenClass = CONFIG.Token.objectClass) {
       const {
         destination = { x: 0, y: 0 },
         targets = [],
-        behaviour,
-        uncap
+        behaviour
       } = event.interactionData ?? {};
       canvas._onDragCanvasPan(event);
       const origin = dragStartState.pointerOrigin;
@@ -258,11 +250,7 @@ function createAdvancedTokenClass(BaseTokenClass = CONFIG.Token.objectClass) {
           if (!reachable && !isPathBeyondRangeAllowed())
             continue;
         }
-        const lastAnchor = advancedToken.addToMovementTrail(
-          newAnchor,
-          behaviour,
-          uncap
-        );
+        const lastAnchor = advancedToken.addToMovementTrail(newAnchor);
         if (lastAnchor) {
           if (behaviour === "Exploration" && isAutoRotateEnabled()) {
             const previous = advancedToken.queuedPositionOffset ?? dragStartState.anchorOffset;
@@ -528,7 +516,7 @@ async function handleDragEnd(tokenId, initialAnchorOffset, trail, isCaller, beha
     if (revision !== token.jumpHandler.interruptionRevision) {
       token.jumpHandler.restorePosition(token.jumpHandler.interruptedPosition);
       completed = false;
-    } else completed = await token.jumpHandler.enqueueJumps(trail.slice(1), isCaller, false);
+    } else completed = await token.jumpHandler.enqueueJumps(trail.slice(1), isCaller);
   }
   token.gridPainter.removePaint();
   token.queuedPositionOffset = null;
@@ -560,6 +548,8 @@ async function handleTokenDragCancel(tokenId, initialAnchorOffset, behaviour) {
   if (!token) return;
   if (behaviour === "Tactical")
     await token.previewAnimator.reset(initialAnchorOffset);
+  else if (behaviour === "Exploration")
+    token.jumpHandler.restorePosition(token.document._source);
   token.gridPainter.removePaint();
   token.queuedPositionOffset = null;
 }
