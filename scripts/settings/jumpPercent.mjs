@@ -12,7 +12,7 @@ function registerScaleJumpFactorSetting() {
     range: {
       min: 1,
       max: 2,
-      step: 0.05
+      step: 0.01
     }
   });
 }

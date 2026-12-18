@@ -92,7 +92,7 @@
       },
       "GridPathVisibility": {
         "Name": "Grid Path Visibility",
-        "Hint": "Adjusts the visibility of other users' grid paths: 0 hides them, 0.5 halves their opacity, and 1 leaves it unchanged."
+        "Hint": "Adjust the opacity percentage of other users' grid paths."
       },
       "GridSelection": {
         "Name": "Grid Selection"
@@ -112,7 +112,7 @@
       },
       "TokenSpeed": {
         "Name": "Token Speed",
-        "Hint": "Time (in seconds) a token takes to move one grid square. Lower = faster. Also impacts other animation speeds."
+        "Hint": "Time (in seconds) a token takes to move one grid square. Also impacts other animation speeds."
       }
     },
     "SettingsSections": {
@@ -201,8 +201,7 @@
       },
       "ColorName": "{name} Color",
       "ColorLabel": "Color",
-      "OpacityName": "Opacity",
-      "OpacityHint": "Adjust the opacity for {name}."
+      "OpacityName": "Opacity"
     },
     "Notifications": {
       "TerrainMapperIncompatibility": "Advanced Token Movement is currently incompatible with Terrain Mapper. Using them together will cause issues.",

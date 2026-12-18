@@ -6,8 +6,6 @@ import { drawHexTilesSmall } from "../../pixi/hex/drawHexTilesSmall.mjs";
 import { MovementIconRenderer } from "../../pixi/movementIcons.mjs";
 import { PathRenderer } from "../../pixi/path.mjs";
 import { ReticuleFilter } from "../../pixi/recticuleFilter.mjs";
-import { drawSquareTilesLarge } from "../../pixi/square/drawSquareTilesLarge.mjs";
-import { drawSquareTilesSmall } from "../../pixi/square/drawSquareTilesSmall.mjs";
 import { TileRegionFilter } from "../../pixi/tileRegionFilter.mjs";
 import { TileStrokeFilter } from "../../pixi/tileStrokeFilter.mjs";
 import { WaveBandsFilter } from "../../pixi/waveBandsFilter.mjs";
@@ -238,12 +236,11 @@ var TokenGridPainter = class {
       ];
     }
     const pathKeys = MovementPathTracker.tileset(path);
-    const isHexagonal = !!canvas.grid?.isHexagonal;
     const w = (this.token.document.width ?? 1) / getTokenGridScale(this.token);
     const maxRangeFromArrs = ranges && ranges.length ? ranges[ranges.length - 1].value : 0;
     const priorMovement = this.token.movementBudgetHandler.priorTurnCost;
     const maxRange = Math.max(0, maxRangeFromArrs - priorMovement);
-    const fillFn = isHexagonal ? w > 1 ? drawHexTilesLarge : drawHexTilesSmall : w > 1 ? drawSquareTilesLarge : drawSquareTilesSmall;
+    const fillFn = w > 1 ? drawHexTilesLarge : drawHexTilesSmall;
     const fillGfx = fillFn(
       gridSize,
       this.token,
@@ -297,7 +294,8 @@ var TokenGridPainter = class {
     const priorMovement = this.token.movementBudgetHandler.priorTurnCost;
     const maxRange = Math.max(0, maxRangeFromArrs - priorMovement);
     const w = (this.token.document.width ?? 1) / getTokenGridScale(this.token);
-    const { costMap, tileSet } = buildPaintedCostMap(path, w);
+    const h = (this.token.document.height ?? 1) / getTokenGridScale(this.token);
+    const { costMap, tileSet } = buildPaintedCostMap(path, w, h);
     const has = (x, y) => tileSet.has(`${x},${y}`);
     const dims = canvas.dimensions;
     this._tileSprite.position.set(0, 0);
@@ -366,7 +364,7 @@ var TokenGridPainter = class {
       const cornerMask = cornerMaskAt(j, i);
       if (!inTrail) {
         reachableMaskBuf[idx + 0] = 255;
-        reachableMaskBuf[idx + 1] = w > 1 ? 0 : cornerMask;
+        reachableMaskBuf[idx + 1] = w > 1 || h > 1 ? 0 : cornerMask;
         reachableMaskBuf[idx + 2] = 0;
         reachableMaskBuf[idx + 3] = 255;
         reachableColorBuf[idx + 0] = rgb >> 16 & 255;
@@ -414,16 +412,17 @@ var TokenGridPainter = class {
     u.uRadius = 0.08;
     u.uStroke = gridSize * 0.03;
     u.uInset = gridSize * 0.02;
-    const pathOffset = (w - 1) * gridSize / 2;
+    const pathOffsetX = (w - 1) * gridSize / 2;
+    const pathOffsetY = (h - 1) * gridSize / 2;
     const tileInstances = tilesForPath.map((t) => ({
-      cx: t.wx + pathOffset,
-      cy: t.wy + pathOffset,
+      cx: t.wx + pathOffsetX,
+      cy: t.wy + pathOffsetY,
       valid: t.valid,
-      cornerMask: w > 1 ? 0 : t.cornerMask
+      cornerMask: w > 1 || h > 1 ? 0 : t.cornerMask
     }));
     const segments = tilesForPath.map((t) => ({
-      x: t.wx + pathOffset,
-      y: t.wy + pathOffset,
+      x: t.wx + pathOffsetX,
+      y: t.wy + pathOffsetY,
       valid: t.valid
     }));
     const colorValid = rgbIntToRGBA(
@@ -434,12 +433,14 @@ var TokenGridPainter = class {
       colorConfig.invalid.rgb,
       colorConfig.invalid.alpha
     );
-    if (!this._pathRenderer || this._pathGridSize !== gridSize) {
+    if (!this._pathRenderer || this._pathGridSize !== gridSize ||
+        this._pathRenderer.style.tokenSize !== w || this._pathRenderer.style.tokenHeight !== h) {
       this._pathRenderer?.destroy();
       this._pathRenderer = new PathRenderer(layer, gridSize, {
         colorValid,
         colorInvalid,
-        tokenSize: w
+        tokenSize: w,
+        tokenHeight: h
       });
       this._pathGridSize = gridSize;
       this._pathRenderer.attach(layer);
@@ -490,7 +491,7 @@ function handleBroadcastPaint(tokenId, colorConfig, tiles, data) {
   if (!token) return;
   token.gridPainter.paint(colorConfig, tiles, data);
 }
-function buildPaintedCostMap(trail, size) {
+function buildPaintedCostMap(trail, width, height) {
   const costMap = new Map();
   for (const {
     j: baseJ,
@@ -500,8 +501,8 @@ function buildPaintedCostMap(trail, size) {
     mode,
     validRange
   } of trail) {
-    for (let dx = 0; dx < size; dx++) {
-      for (let dy = 0; dy < size; dy++) {
+    for (let dx = 0; dx < width; dx++) {
+      for (let dy = 0; dy < height; dy++) {
         const j = baseJ + dx;
         const i = baseI + dy;
         const key = `${j},${i}`;

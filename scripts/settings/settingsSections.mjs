@@ -1,6 +1,6 @@
 import { MODULE_ID } from "../constants.mjs";
 import { ColorConfigMenu } from "./colorConfigMenu.mjs";
-import { COLOR_MENU } from "./gridColor.mjs";
+import { COLOR_MENU, OTHERS_ALPHA_MULTIPLIER } from "./gridColor.mjs";
 import { SCALE_JUMP_FACTOR } from "./jumpPercent.mjs";
 import { ScrollableSettingsMixin } from "./scrollableSettingsMixin.mjs";
 
@@ -41,6 +41,7 @@ const CAMERA_PAN_SPEED_KEYS = new Set([
   `${MODULE_ID}.cinematicCameraPanSpeed`
 ]);
 const VIEWPORT_DETECTION_FRACTION = `${MODULE_ID}.viewportDetectionFraction`;
+const GRID_PATH_VISIBILITY = `${MODULE_ID}.${OTHERS_ALPHA_MULTIPLIER}`;
 
 function matchesSection(section, key) {
   return section.keys.some((prefix) => key === prefix || key.startsWith(`${prefix}.`));
@@ -105,10 +106,19 @@ class SectionConfigMenu extends ScrollableSettingsMixin(HandlebarsApplicationMix
     if (viewportDetection) {
       const { name, label, hint } = viewportDetection.field;
       viewportDetection.field = new foundry.data.fields.NumberField({
-        required: true, min: 10, max: 100, step: 5, label, hint
+        required: true, min: 10, max: 100, step: 1, label, hint
       });
       viewportDetection.field.name = name;
       viewportDetection.value = Math.round(viewportDetection.value * 100);
+    }
+    const gridPathVisibility = entries.find((entry) => entry.field.name === GRID_PATH_VISIBILITY);
+    if (gridPathVisibility) {
+      const { name, label, hint } = gridPathVisibility.field;
+      gridPathVisibility.field = new foundry.data.fields.NumberField({
+        required: true, min: 0, max: 100, step: 1, label, hint
+      });
+      gridPathVisibility.field.name = name;
+      gridPathVisibility.value = Math.round(gridPathVisibility.value * 100);
     }
     const movementModeEntries = this.constructor.section.key === "movement"
       ? entries.filter((entry) => MOVEMENT_MODE_KEYS.has(entry.field.name)) : [];
@@ -166,8 +176,15 @@ class SectionConfigMenu extends ScrollableSettingsMixin(HandlebarsApplicationMix
       if (id === VIEWPORT_DETECTION_FRACTION) {
         const percentage = Number(input);
         if ((typeof input !== "number" && (typeof input !== "string" || !input.trim()))
-          || !Number.isInteger(percentage) || percentage < 10 || percentage > 100 || (percentage - 10) % 5)
-          throw new Error("Nearby token range must be a percentage between 10 and 100 in increments of 5.");
+          || !Number.isInteger(percentage) || percentage < 10 || percentage > 100)
+          throw new Error("Nearby token range must be an integer percentage between 10 and 100.");
+        value = percentage / 100;
+      }
+      if (id === GRID_PATH_VISIBILITY) {
+        const percentage = Number(input);
+        if ((typeof input !== "number" && (typeof input !== "string" || !input.trim()))
+          || !Number.isInteger(percentage) || percentage < 0 || percentage > 100)
+          throw new Error("Grid path visibility must be an integer percentage between 0 and 100.");
         value = percentage / 100;
       }
       const priorValue = game.settings.get(setting.namespace, setting.key, { document: true })?._source.value;

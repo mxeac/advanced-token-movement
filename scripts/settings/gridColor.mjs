@@ -132,7 +132,6 @@ function registerGridColorSettings() {
     });
     game.settings?.register(MODULE_ID, setting.opacityKey, {
       name: format("ColorSettings.OpacityName", { name: localize(setting.nameKey) }),
-      hint: format("ColorSettings.OpacityHint", { name: localize(setting.nameKey) }),
       scope: "client",
       config: false,
       type: new foundry.data.fields.AlphaField({
@@ -161,7 +160,7 @@ function registerGridColorSettings() {
     range: {
       min: 0,
       max: 1,
-      step: 0.05
+      step: 0.01
     },
     default: DEFAULT_OTHERS_ALPHA_MULTIPLIER
   });

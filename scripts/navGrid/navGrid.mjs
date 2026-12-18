@@ -3,8 +3,6 @@ import {
   expandSegmentEndpointsInPlace,
   LocalSweepPolygon
 } from "../localSweepPolygon.mjs";
-import { centerPointInto } from "../utils/centerPointInto.mjs";
-import { getNeighborOffsets } from "../utils/getNeighbours.mjs";
 import { getRowsCol } from "../utils/rowsCols.mjs";
 var NavGrid = class {
   _navGrid = [];
@@ -47,8 +45,6 @@ var NavGrid = class {
   rebuildNavGrid() {
     const buildId = ++this._buildId;
     const grid = canvas?.grid;
-    const worldFrom = { x: 0, y: 0 };
-    const worldTo = { x: 0, y: 0 };
     const { ROWS, COLS } = getRowsCol();
     const newNavGrid = Array.from(
       Array(ROWS),
@@ -59,13 +55,11 @@ var NavGrid = class {
         if (buildId !== this._buildId) return;
         const current = { i, j };
         newNavGrid[i][j] = { offset: current, connections: [] };
-        const neighbors = getNeighborOffsets(j, i);
-        for (const dir of neighbors) {
-          const nx = current.j + dir.j;
-          const ny = current.i + dir.i;
+        const neighbors = grid.getAdjacentOffsets(current);
+        for (const { j: nx, i: ny } of neighbors) {
           if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
-          centerPointInto(current, worldFrom, grid);
-          centerPointInto({ j: nx, i: ny }, worldTo, grid);
+          const worldFrom = grid.getCenterPoint(current);
+          const worldTo = grid.getCenterPoint({ j: nx, i: ny });
           expandSegmentEndpointsInPlace(worldFrom, worldTo, 10);
           const collision = LocalSweepPolygon.testCollision(
             worldFrom,
@@ -93,17 +87,14 @@ var NavGrid = class {
   updateNavGridForCells(cells) {
     if (!this._navGrid.length) this.rebuildNavGrid();
     const grid = canvas.grid;
-    const worldFrom = { x: 0, y: 0 };
-    const worldTo = { x: 0, y: 0 };
     for (const { row: i, col: j } of cells) {
       const cell = this._navGrid[i]?.[j];
       if (!cell) continue;
-      for (const d of getNeighborOffsets(j, i)) {
-        const ni = i + d.i, nj = j + d.j;
+      for (const { i: ni, j: nj } of grid.getAdjacentOffsets({ i, j })) {
         if (ni < 0 || nj < 0 || ni >= this._navGrid.length || nj >= this._navGrid[0].length)
           continue;
-        centerPointInto(cell.offset, worldFrom, grid);
-        centerPointInto({ i: ni, j: nj }, worldTo, grid);
+        const worldFrom = grid.getCenterPoint(cell.offset);
+        const worldTo = grid.getCenterPoint({ i: ni, j: nj });
         expandSegmentEndpointsInPlace(worldFrom, worldTo, 10);
         const blocked = LocalSweepPolygon.testCollision(worldFrom, worldTo, {
           type: "move",

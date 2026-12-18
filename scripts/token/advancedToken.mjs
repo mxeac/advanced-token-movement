@@ -150,44 +150,54 @@ function createAdvancedTokenClass(BaseTokenClass = CONFIG.Token.objectClass) {
       if (!this._shouldUseAdvancedTokenDrag(event)) {
         return super._initializeDragLeft(event);
       }
-      this.layer._draggedToken = this;
-      this.stopAnimation();
-      const { origin } = event.interactionData;
-      const anchorOffset = this.queuedPositionOffset ?? getTopLeftTileFromToken(this);
-      this.setDragStartData({
-        anchorOffset,
-        anchorCenter: getTokenGrid(this).getCenterPoint(anchorOffset),
-        pointerOrigin: {
-          x: origin.x,
-          y: origin.y
+      const interactionData = event.interactionData;
+      interactionData.targets = [this];
+      interactionData.contexts = {};
+      interactionData.clones = [];
+      interactionData.cancelled = false;
+      interactionData.dropped = false;
+      try {
+        this.layer._draggedToken = this;
+        this.stopAnimation();
+        const { origin } = interactionData;
+        const anchorOffset = this.queuedPositionOffset ?? getTopLeftTileFromToken(this);
+        const dragStartState = {
+          anchorOffset,
+          anchorCenter: getTokenGrid(this).getCenterPoint(anchorOffset),
+          pointerOrigin: {
+            x: origin.x,
+            y: origin.y
+          }
+        };
+        this.setDragStartData(dragStartState);
+        if (getTokenGridScale(this) !== 1)
+          this.setQueuedPositionOffset(anchorOffset, true);
+        this.dragActionHandler.startDrag(this.movementDataProvider);
+        const behaviour = getMovementBehaviour();
+        interactionData.behaviour = behaviour;
+        this.movementPath.reset();
+        await this.pathStateManager.initBaseReach({
+          currentTile: anchorOffset,
+          force: true
+        });
+        if (this._dragStartState !== dragStartState || interactionData.dropped || interactionData.cancelled) return;
+        await this.updatePathAndPaint();
+        if (this._dragStartState !== dragStartState || interactionData.dropped || interactionData.cancelled) return;
+        this.gridPainter.paintAndBroadcast();
+        this.zoomHandler.zoomOut(this.center).catch((error) => {
+          console.error("Advanced Token Movement | Drag zoom failed", error);
+          ui.notifications?.error(`Advanced Token Movement: ${error.message}`);
+        });
+        if (behaviour === "Tactical") {
+          if (!game.user?.isGM && canSeeOthersPreview())
+            tacticsBroadcastStartPreview(this.id);
+          else this.previewAnimator.startPreview();
         }
-      });
-      event.interactionData ??= {};
-      event.interactionData.targets = [this];
-      event.interactionData.contexts = {};
-      event.interactionData.clones = [];
-      event.interactionData.cancelled = false;
-      event.interactionData.dropped = false;
-      if (getTokenGridScale(this) !== 1)
-        this.setQueuedPositionOffset(anchorOffset, true);
-      this.dragActionHandler.startDrag(this.movementDataProvider);
-      const behaviour = getMovementBehaviour();
-      event.interactionData.behaviour = behaviour;
-      this.movementPath.reset();
-      await this.pathStateManager.initBaseReach({
-        currentTile: anchorOffset,
-        force: true
-      });
-      await this.updatePathAndPaint();
-      this.gridPainter.paintAndBroadcast();
-      this.zoomHandler.zoomOut(this.center).catch((error) => {
-        console.error("Advanced Token Movement | Drag zoom failed", error);
+      } catch (error) {
+        console.error("Advanced Token Movement | Drag initialization failed", error);
         ui.notifications?.error(`Advanced Token Movement: ${error.message}`);
-      });
-      if (behaviour === "Tactical") {
-        if (!game.user?.isGM && canSeeOthersPreview())
-          tacticsBroadcastStartPreview(this.id);
-        else this.previewAnimator.startPreview();
+        if (this.mouseInteractionManager.interactionData === interactionData && !interactionData.dropped)
+          this.mouseInteractionManager.cancel();
       }
     }
     addToMovementTrail(offset) {
@@ -204,6 +214,7 @@ function createAdvancedTokenClass(BaseTokenClass = CONFIG.Token.objectClass) {
       return last;
     }
     async updatePathAndPaint(context) {
+      const dragStartState = this._dragStartState;
       let { last } = context ?? {};
       last ??= this.movementPath.last;
       if (!last) return;
@@ -212,11 +223,13 @@ function createAdvancedTokenClass(BaseTokenClass = CONFIG.Token.objectClass) {
       }
       if (this.dragActionHandler.currentAction === "jump")
         await this.pathStateManager.initBaseReach();
+      if (dragStartState && (this._dragStartState !== dragStartState || dragStartState.ending)) return;
       await this.pathStateManager.updatePathReach({
         currentTile: last,
         usedMovement: last.cost,
         mode: this.dragActionHandler.currentAction
       });
+      if (dragStartState && (this._dragStartState !== dragStartState || dragStartState.ending)) return;
       this.gridPainter.paintAndBroadcast();
     }
     recalculatePlannedMovementPath() {

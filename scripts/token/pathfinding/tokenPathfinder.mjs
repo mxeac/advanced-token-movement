@@ -1,6 +1,5 @@
 
 import { MinHeap } from "../../structures/minHeap.mjs";
-import { getNeighborOffsets } from "../../utils/getNeighbours.mjs";
 import { maxMovementRange, movementRangesEqual } from "../../utils/movement.mjs";
 import { getRowsCol } from "../../utils/rowsCols.mjs";
 import {
@@ -256,10 +255,8 @@ var TokenPathStateManager = class {
           (current.cost + (options.usedMovement ?? 0)) * (canvas.grid?.distance ?? 1)
         );
       }
-      const neighbors = getNeighborOffsets(current.j, current.i);
-      for (const dir of neighbors) {
-        const nx = current.j + dir.j;
-        const ny = current.i + dir.i;
+      const neighbors = canvas.grid.getAdjacentOffsets(current);
+      for (const { j: nx, i: ny } of neighbors) {
         if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
         const destination = { j: nx, i: ny };
         const step = search.stepCost(current, destination, parity);

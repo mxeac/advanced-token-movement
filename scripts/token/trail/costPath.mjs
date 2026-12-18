@@ -1,6 +1,5 @@
 
 import { MinHeap } from "../../structures/minHeap.mjs";
-import { getNeighborOffsets } from "../../utils/getNeighbours.mjs";
 import { maxMovementRange } from "../../utils/movement.mjs";
 import { createMovementSearch } from "../pathfinding/movementSearch.mjs";
 function costPath(start, goal, token, mode) {
@@ -34,10 +33,7 @@ function costPath(start, goal, token, mode) {
       foundKey = curKey;
       break;
     }
-    const neighbors = getNeighborOffsets(cur.j, cur.i).map((d) => ({
-      j: cur.j + d.j,
-      i: cur.i + d.i
-    }));
+    const neighbors = canvas.grid.getAdjacentOffsets(cur);
     for (const nb of neighbors) {
       const step = search.stepCost(cur, nb, parity);
       const newParity = step.parity;

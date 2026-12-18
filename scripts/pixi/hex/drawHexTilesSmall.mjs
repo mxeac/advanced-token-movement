@@ -1,7 +1,6 @@
 
 import { getFillColorAlpha } from "../../utils/color.mjs";
 import { CUBE_NEIGHBORS } from "../../utils/directions.mjs";
-import { createCostMap } from "../square/drawSquareTilesSmall.mjs";
 function drawHexTilesSmall(_gridSize, _token, colorConfig, g, _size, path, _pathKeys, ranges, maxRange, localData) {
   g.clear();
   const grid = canvas.grid;
@@ -11,7 +10,7 @@ function drawHexTilesSmall(_gridSize, _token, colorConfig, g, _size, path, _path
   const scale = 1 - padding;
   const relPoly = pts.map((p) => ({ x: p.x * scale, y: p.y * scale }));
   const flatPoly = relPoly.flatMap((p) => [p.x, p.y]);
-  const costMap = createCostMap(path);
+  const costMap = new Map(path.map((step) => [`${step.j},${step.i}`, step]));
   const combinedTiles = localData ? localData.basePaintedTiles : path;
   for (const { i, j } of combinedTiles) {
     const key = `${j},${i}`;

@@ -156,7 +156,7 @@ function registerCameraSettings() {
       config: true,
       type: Number,
       default: value,
-      range: { min, max, step: key === "viewportDetectionFraction" ? 0.05 : 0.1 }
+      range: { min, max, step: key === "viewportDetectionFraction" ? 0.01 : 0.1 }
     });
   }
   for (const [key, name, value, hint] of [
