@@ -2,7 +2,7 @@
 import { wrapMethod } from "./utils/wrap.mjs";
 import { socketlibSocket } from "./socket/_socket.mjs";
 import { localize } from "./utils/i18n.mjs";
-var ID = "advanced-token-movement";
+import { MODULE_ID as ID } from "./constants.mjs";
 var animation = null;
 var internalPan = false;
 var rightDragOrigin = null;

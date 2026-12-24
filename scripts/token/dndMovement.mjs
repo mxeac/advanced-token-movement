@@ -8,18 +8,24 @@ function dndMovementModes(token) {
   return Object.entries(CONFIG.Token.movement.actions).filter(([mode, action]) => !action.teleport && (mode === "crawl" || mode in CONFIG.DND5E.movementTypes) && (typeof action.canSelect === "function" ? action.canSelect(token.document) : action.canSelect)).map(([mode]) => mode);
 }
 function dndMovementSpeed(actor, mode) {
-  const speeds = actor.system.attributes.movement.speeds;
+  const movement = actor.system.attributes.movement;
+  const speeds = movement.speeds;
   const key = mode === "crawl" ? "walk" : mode;
-  const speed = speeds[key];
+  let speed = speeds[key];
   if (typeof speed !== "number" || !Number.isFinite(speed) || speed < 0)
     throw new Error(format("Errors.InvalidMovementSpeed", { mode: key }));
   if (CONFIG.DND5E.movementTypes[mode]?.walkFallback && speed === 0) {
-    const walk = speeds.walk;
-    if (typeof walk !== "number" || !Number.isFinite(walk) || walk < 0)
+    speed = speeds.walk;
+    if (typeof speed !== "number" || !Number.isFinite(speed) || speed < 0)
       throw new Error(localize("Errors.InvalidWalkMovementSpeed"));
-    return walk;
   }
-  return speed;
+  // dnd5e derives jump distance from Strength in feet, independently of movement units.
+  return toSceneUnits(speed, mode === "jump" ? "ft" : movement.units);
+}
+function toSceneUnits(value, from) {
+  const to = canvas.grid.units;
+  if (!CONFIG.DND5E.movementUnits[from] || !CONFIG.DND5E.movementUnits[to]) return value;
+  return dnd5e.utils.convertLength(value, from, { to, legacy: false }).value;
 }
 function jumpTakeoffIndex(trail) {
   let index = trail.length - 1;
@@ -33,7 +39,7 @@ function hasJumpRunUp(trail, token) {
   if (start === end) return false;
   const grid = getTokenGrid(token);
   const points = trail.slice(start, end + 1).map((offset) => grid.getCenterPoint(offset));
-  return grid.measurePath(points).distance >= 10;
+  return grid.measurePath(points).distance >= toSceneUnits(10, "ft");
 }
 export {
   dndMovementModes,
